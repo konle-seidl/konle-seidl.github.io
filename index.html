@@ -145,16 +145,20 @@ mark{background:none;color:#ffe08a;border:1px dashed #ffe08a;border-radius:3px;p
 let t='';
 A.forEach(a=>{const b=document.createElement('div');b.className='bar';b.innerHTML='<a class="x" href="#start" aria-label="Schließen / Close"></a>';a.prepend(b)});
 function count(){let k=0;const s=q.value.trim().toLowerCase().split(/\s+/);
-document.querySelectorAll('.yr').forEach(y=>{let v=0;const yr=y.firstChild.textContent;y.querySelectorAll('li').forEach(l=>{l.x??=(yr+' '+l.textContent).toLowerCase();const ok=(!t||l.dataset.t===t)&&s.every(w=>l.x.includes(w));l.hidden=!ok;v+=ok});y.hidden=!v;k+=v});
+document.querySelectorAll('.yr').forEach(y=>{let v=0;const yr=y.firstChild.textContent;y.querySelectorAll('li').forEach(l=>{l.x=l.x||(yr+' '+l.textContent).toLowerCase();const ok=(!t||l.dataset.t===t)&&s.every(w=>l.x.includes(w));l.hidden=!ok;v+=ok});y.hidden=!v;k+=v});
 n.textContent=H.lang==='de'?k+(k===1?' Eintrag':' Einträge'):k+(k===1?' entry':' entries')}
 function lang(l){H.lang=l;document.querySelectorAll('.lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));q.placeholder=l==='de'?'Titel, Name oder Jahr suchen':'Search title, name or year';count()}
-function show(first){const a=A.find(a=>'#'+a.id===location.hash);A.forEach(b=>b.classList.toggle('on',b===a));P.classList.toggle('open',!!a);scrollTo(0,0);if(a&&first!==true)a.querySelector('h2').focus({preventScroll:true})}
-document.querySelectorAll('.lg button').forEach(b=>b.onclick=()=>{lang(b.dataset.l);try{localStorage.setItem('lang',b.dataset.l)}catch{}});
+let cur=null,opened=-1e9;
+function show(id,first){if(id===cur)return;cur=id;opened=-1e9;const a=A.find(a=>a.id===id);A.forEach(b=>b.classList.toggle('on',b===a));P.classList.toggle('open',!!a);scrollTo(0,0);if(a&&!first){opened=performance.now();a.querySelector('h2').focus({preventScroll:true})}}
+function go(id){show(id);try{if(location.hash!=='#'+id)location.hash=id}catch(e){}}
+addEventListener('click',k=>{if(performance.now()-opened<400){k.preventDefault();k.stopPropagation();return}
+const l=k.target.closest('a[href^="#"]');if(l&&!k.ctrlKey&&!k.metaKey&&!k.shiftKey){k.preventDefault();k.stopPropagation();go(l.getAttribute('href').slice(1))}},true);
+document.querySelectorAll('.lg button').forEach(b=>b.onclick=()=>{lang(b.dataset.l);try{localStorage.setItem('lang',b.dataset.l)}catch(e){}});
 document.querySelectorAll('.flt button').forEach((b,i,all)=>b.onclick=()=>{t=b.dataset.t;all.forEach(c=>c.setAttribute('aria-pressed',c===b));count()});
-q.oninput=count;addEventListener('hashchange',show);
-P.addEventListener('click',k=>{if(P.classList.contains('open')&&!k.target.closest('article'))location.hash='start'});
-addEventListener('keydown',k=>{if(k.key==='Escape'&&P.classList.contains('open'))location.hash='start'});
-let l;try{l=localStorage.getItem('lang')}catch{}lang(l||(/^de/i.test(navigator.language)?'de':'en'));show(true)}
+q.oninput=count;addEventListener('hashchange',()=>show(location.hash.slice(1)));
+P.addEventListener('click',k=>{if(P.classList.contains('open')&&!k.target.closest('article'))go('start')});
+addEventListener('keydown',k=>{if(k.key==='Escape'&&P.classList.contains('open'))go('start')});
+let l;try{l=localStorage.getItem('lang')}catch(e){}lang(l||(/^de/i.test(navigator.language)?'de':'en'));show(location.hash.slice(1),true)}
 </script>
 </body>
 </html>
